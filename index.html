@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MusicTopchik</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1c1c1c;
+      color: #fff;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00ffcc;
+    }
+
+    input, select {
+      padding: 10px;
+      margin: 10px 5px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    .filters {
+      text-align: center;
+    }
+
+    .song {
+      background: #2c2c2c;
+      margin: 15px 0;
+      padding: 15px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .song-info {
+      flex: 1;
+    }
+
+    .song-info h3 {
+      margin: 0;
+      color: #00ffcc;
+    }
+
+    .song-info p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    .buttons {
+      text-align: right;
+    }
+
+    .buttons a,
+    .buttons button {
+      padding: 8px 12px;
+      margin-left: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      background: #00cc99;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    audio {
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .no-songs {
+      text-align: center;
+      color: #888;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>MusicTopchik</h1>
+
+  <div class="filters">
+    <input type="text" id="search" placeholder="Type title, artist, or genre" />
+    <select id="filterGenre">
+      <option value="">All Genres</option>
+      <option value="rap">Rap</option>
+      <option value="rock">Rock</option>
+      <option value="pop">Pop</option>
+      <option value="rnb">R&B</option>
+      <option value="kpop">K-pop</option>
+      <option value="flamenco">Flamenco</option>
+    </select>
+    <select id="filterCountry">
+      <option value="">All Countries</option>
+      <option value="ukraine">Ukraine</option>
+      <option value="uk">UK</option>
+      <option value="usa">USA</option>
+      <option value="korea">Korea</option>
+      <option value="spain">Spain</option>
+    </select>
+  </div>
+
+  <div id="songList"></div>
+
+  <script>
+    const songListDiv = document.getElementById("songList");
+
+    function loadSongs() {
+      const songs = JSON.parse(localStorage.getItem("songs") || "[]");
+      const search = document.getElementById("search").value.toLowerCase();
+      const genreFilter = document.getElementById("filterGenre").value;
+      const countryFilter = document.getElementById("filterCountry").value;
+
+      const filteredSongs = songs.filter(song => {
+        const matchesSearch =
+          song.title.toLowerCase().includes(search) ||
+          song.artist.toLowerCase().includes(search) ||
+          song.genre.toLowerCase().includes(search);
+
+        const matchesGenre = genreFilter ? song.genre === genreFilter : true;
+        const matchesCountry = countryFilter ? song.country === countryFilter : true;
+
+        return matchesSearch && matchesGenre && matchesCountry;
+      });
+
+      songListDiv.innerHTML = "";
+
+      if (filteredSongs.length === 0) {
+        songListDiv.innerHTML = `<p class="no-songs">No songs found.</p>`;
+        return;
+      }
+
+      filteredSongs.forEach(song => {
+        const songDiv = document.createElement("div");
+        songDiv.className = "song";
+        songDiv.innerHTML = `
+          <div class="song-info">
+            <h3>${song.title}</h3>
+            <p>Artist: ${song.artist}</p>
+            <p>Genre: ${song.genre} | Country: ${song.country}</p>
+            <audio controls src="${song.audioLink}"></audio>
+          </div>
+          <div class="buttons">
+            <a href="${song.downloadLink || song.audioLink}" download>Download</a>
+            <button onclick="playSong('${song.audioLink}')">Listen</button>
+          </div>
+        `;
+        songListDiv.appendChild(songDiv);
+      });
+    }
+
+    function playSong(src) {
+      const audio = new Audio(src);
+      audio.play();
+    }
+
+    document.getElementById("search").addEventListener("input", loadSongs);
+    document.getElementById("filterGenre").addEventListener("change", loadSongs);
+    document.getElementById("filterCountry").addEventListener("change", loadSongs);
+
+    window.addEventListener("load", loadSongs);
+  </script>
+</body>
+</html>
