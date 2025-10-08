@@ -1,173 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>MusicTopchik</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #1c1c1c;
-      color: #fff;
-      padding: 20px;
-      max-width: 1000px;
-      margin: auto;
-    }
-
-    h1 {
-      text-align: center;
-      color: #00ffcc;
-    }
-
-    input, select {
-      padding: 10px;
-      margin: 10px 5px;
-      border: none;
-      border-radius: 4px;
-      font-size: 16px;
-    }
-
-    .filters {
-      text-align: center;
-    }
-
-    .song {
-      background: #2c2c2c;
-      margin: 15px 0;
-      padding: 15px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .song-info {
-      flex: 1;
-    }
-
-    .song-info h3 {
-      margin: 0;
-      color: #00ffcc;
-    }
-
-    .song-info p {
-      margin: 5px 0;
-      font-size: 14px;
-      color: #ccc;
-    }
-
-    .buttons {
-      text-align: right;
-    }
-
-    .buttons a,
-    .buttons button {
-      padding: 8px 12px;
-      margin-left: 10px;
-      text-decoration: none;
-      font-size: 14px;
-      background: #00cc99;
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    audio {
-      margin-top: 10px;
-      width: 100%;
-    }
-
-    .no-songs {
-      text-align: center;
-      color: #888;
-      margin-top: 40px;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>MusicTopchik</title>
+<style>
+body {font-family: Arial, sans-serif; background: #1c1c1c; color: #fff; padding: 20px; max-width: 1000px; margin: auto;}
+h1 {text-align: center; color: #00ffcc;}
+input, select {padding: 10px; margin: 10px 5px; border: none; border-radius: 4px; font-size: 16px;}
+.filters {text-align: center;}
+.song {background: #2c2c2c; margin: 15px 0; padding: 15px; border-radius: 10px;}
+.song h3 {color: #00ffcc; margin: 0;}
+.song p {color: #ccc; margin: 4px 0;}
+.buttons {margin-top: 10px;}
+button, .download {padding: 8px 12px; margin-right: 8px; text-decoration: none; font-size: 14px; background: #00cc99; color: #fff; border: none; border-radius: 5px; cursor: pointer;}
+audio {width: 100%; margin-top: 10px;}
+.no-songs {text-align: center; color: #888; margin-top: 40px;}
+.progress {color: #ccc; font-size: 12px; margin-top: 5px;}
+.play-btn {background: black; color: white;}
+.restart-btn {background: grey; color: white;}
+</style>
 </head>
 <body>
 
-  <h1>MusicTopchik</h1>
+<h1>MusicTopchik 🎵</h1>
 
-  <div class="filters">
-    <input type="text" id="search" placeholder="Type title, artist, or genre" />
-    <select id="filterGenre">
-      <option value="">All Genres</option>
-      <option value="rap">Rap</option>
-      <option value="rock">Rock</option>
-      <option value="pop">Pop</option>
-      <option value="rnb">R&B</option>
-      <option value="kpop">K-pop</option>
-      <option value="flamenco">Flamenco</option>
-    </select>
-    <select id="filterCountry">
-      <option value="">All Countries</option>
-      <option value="ukraine">Ukraine</option>
-      <option value="uk">UK</option>
-      <option value="usa">USA</option>
-      <option value="korea">Korea</option>
-      <option value="spain">Spain</option>
-    </select>
-  </div>
+<div class="filters">
+<input type="text" id="search" placeholder="Search by title, artist, or genre">
+<select id="filterGenre">
+<option value="">All Genres</option>
+<option value="rap">Rap</option>
+<option value="rock">Rock</option>
+<option value="pop">Pop</option>
+<option value="rnb">R&B</option>
+<option value="kpop">K-pop</option>
+<option value="flamenco">Flamenco</option>
+</select>
+<select id="filterCountry">
+<option value="">All Countries</option>
+<option value="ukraine">Ukraine</option>
+<option value="uk">UK</option>
+<option value="usa">USA</option>
+<option value="korea">Korea</option>
+<option value="spain">Spain</option>
+<option value="russia">Russia</option>
+</select>
+</div>
 
-  <div id="songList"></div>
+<div id="songList"></div>
 
-  <script>
+<script>
+function loadSongs() {
+    const songs = JSON.parse(localStorage.getItem("songs") || "[]");
+    const search = document.getElementById("search").value.toLowerCase();
+    const genreFilter = document.getElementById("filterGenre").value;
+    const countryFilter = document.getElementById("filterCountry").value;
+
+    const filteredSongs = songs.filter(song => {
+        return (
+            (song.title.toLowerCase().includes(search) ||
+            song.artist.toLowerCase().includes(search) ||
+            song.genre.toLowerCase().includes(search)) &&
+            (genreFilter ? song.genre === genreFilter : true) &&
+            (countryFilter ? song.country === countryFilter : true)
+        );
+    });
+
     const songListDiv = document.getElementById("songList");
+    songListDiv.innerHTML = "";
 
-    function loadSongs() {
-      const songs = JSON.parse(localStorage.getItem("songs") || "[]");
-      const search = document.getElementById("search").value.toLowerCase();
-      const genreFilter = document.getElementById("filterGenre").value;
-      const countryFilter = document.getElementById("filterCountry").value;
-
-      const filteredSongs = songs.filter(song => {
-        const matchesSearch =
-          song.title.toLowerCase().includes(search) ||
-          song.artist.toLowerCase().includes(search) ||
-          song.genre.toLowerCase().includes(search);
-
-        const matchesGenre = genreFilter ? song.genre === genreFilter : true;
-        const matchesCountry = countryFilter ? song.country === countryFilter : true;
-
-        return matchesSearch && matchesGenre && matchesCountry;
-      });
-
-      songListDiv.innerHTML = "";
-
-      if (filteredSongs.length === 0) {
+    if (filteredSongs.length === 0) {
         songListDiv.innerHTML = `<p class="no-songs">No songs found.</p>`;
         return;
-      }
+    }
 
-      filteredSongs.forEach(song => {
+    filteredSongs.forEach((song, index) => {
         const songDiv = document.createElement("div");
         songDiv.className = "song";
+
         songDiv.innerHTML = `
-          <div class="song-info">
             <h3>${song.title}</h3>
             <p>Artist: ${song.artist}</p>
             <p>Genre: ${song.genre} | Country: ${song.country}</p>
-            <audio controls src="${song.audioLink}"></audio>
-          </div>
-          <div class="buttons">
-            <a href="${song.downloadLink || song.audioLink}" download>Download</a>
-            <button onclick="playSong('${song.audioLink}')">Listen</button>
-          </div>
+            <audio preload="metadata" src="${song.audioLink}"></audio>
+            <div class="buttons">
+                <button class="play-btn">► Play</button>
+                <button class="restart-btn">⟲ Restart</button>
+                <a href="${song.downloadLink || song.audioLink}" class="download" download>⬇ Download</a>
+                <div class="progress">0:00 / 0:00</div>
+            </div>
         `;
+
         songListDiv.appendChild(songDiv);
-      });
-    }
 
-    function playSong(src) {
-      const audio = new Audio(src);
-      audio.play();
-    }
+        const audio = songDiv.querySelector("audio");
+        const playBtn = songDiv.querySelector(".play-btn");
+        const restartBtn = songDiv.querySelector(".restart-btn");
+        const progress = songDiv.querySelector(".progress");
 
-    document.getElementById("search").addEventListener("input", loadSongs);
-    document.getElementById("filterGenre").addEventListener("change", loadSongs);
-    document.getElementById("filterCountry").addEventListener("change", loadSongs);
+        playBtn.addEventListener("click", () => {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    playBtn.style.background = "blue";
+                    playBtn.textContent = "❚❚ Pause";
+                }).catch(err => {
+                    console.error("Ошибка воспроизведения:", err);
+                    alert("Не удалось воспроизвести аудио. Проверь ссылку.");
+                });
+            } else {
+                audio.pause();
+                playBtn.style.background = "black";
+                playBtn.textContent = "► Play";
+            }
+        });
 
-    window.addEventListener("load", loadSongs);
-  </script>
+        restartBtn.addEventListener("click", () => {
+            audio.currentTime = 0;
+            audio.play();
+            playBtn.style.background = "blue";
+            playBtn.textContent = "❚❚ Pause";
+        });
+
+        audio.addEventListener("timeupdate", () => {
+            progress.textContent = formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
+        });
+
+        audio.addEventListener("ended", () => {
+            playBtn.style.background = "black";
+            playBtn.textContent = "► Play";
+        });
+    });
+}
+
+function formatTime(seconds) {
+    if (isNaN(seconds)) return "0:00";
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+document.getElementById("search").addEventListener("input", loadSongs);
+document.getElementById("filterGenre").addEventListener("change", loadSongs);
+document.getElementById("filterCountry").addEventListener("change", loadSongs);
+window.addEventListener("load", loadSongs);
+</script>
+
 </body>
 </html>
